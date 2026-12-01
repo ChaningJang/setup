@@ -939,7 +939,7 @@ ensure_gws_cli() {
 }
 
 # -----------------------------------------------------------------------------
-# Everyday apps: Claude, Slack, Zoom, Figma, Loom, Wispr Flow, Granola
+# Everyday apps: Claude, Slack, Zoom, Figma, Loom, Granola
 # -----------------------------------------------------------------------------
 # Installed with Homebrew casks; people sign in to them later on their own, so
 # nothing here launches them. An app already in /Applications (or
@@ -947,7 +947,10 @@ ensure_gws_cli() {
 # someone's copy. Failures warn and move on.
 # "claude" is the Claude desktop app (Claude Code's own step installs only the
 # command-line tool bb uses). Figma and Loom: Abigail's first run, 2026-11-22.
-IL_APPS=("claude|Claude" "slack|Slack" "zoom|zoom.us" "figma|Figma" "loom|Loom" "wispr-flow|Wispr Flow" "granola|Granola")
+# Wispr Flow was dropped 2026-11-30 (Chaning): IL uses Granola Voice Typing for
+# dictation (https://docs.granola.ai/help-center/voice-typing/intro), so setup
+# only points at it.
+IL_APPS=("claude|Claude" "slack|Slack" "zoom|zoom.us" "figma|Figma" "loom|Loom" "granola|Granola")
 
 app_display_name() { case "$1" in zoom.us) echo "Zoom" ;; *) echo "$1" ;; esac; }
 
@@ -966,7 +969,7 @@ fetch_casks_in_parallel() {
 }
 
 ensure_everyday_apps() {
-    print_step "Installing everyday apps (Claude, Slack, Zoom, Figma, Loom, Wispr Flow, Granola)..."
+    print_step "Installing everyday apps (Claude, Slack, Zoom, Figma, Loom, Granola)..."
     if ! command_exists brew; then
         print_warning "Homebrew isn't available, so the apps were skipped"
         return 0
@@ -1006,6 +1009,7 @@ ensure_everyday_apps() {
         gui_mark app "$cask" start "$name"
         to_install+=("$entry")
     done
+    print_info "For dictation, turn on Granola Voice Typing: in Granola, open Settings → Voice typing and turn it on. Then hold fn (🌐), speak, and let go."
     [[ ${#to_install[@]} -eq 0 ]] && return 0
     fetch_casks_in_parallel "${to_install[@]}"
     for entry in "${to_install[@]}"; do

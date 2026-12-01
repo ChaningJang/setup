@@ -766,24 +766,26 @@ function Ensure-GwsCli {
 # auto-updates keep working and the plugin keeps its own update channel.
 # Windows bb (0.45+) is alpha and installs per user, no admin.
 
-# Everyday apps (Claude, Slack, Zoom, Figma, Loom, Wispr Flow, Granola), same rules as the Mac:
+# Everyday apps (Claude, Slack, Zoom, Figma, Loom, Granola), same rules as the Mac:
 # people sign in later on their own, nothing is launched, an app that's
 # already installed (by any route winget can see) counts as done, and a
 # failure warns and moves on. Ids we install go in the receipt like the tools.
+# Wispr Flow was dropped 2026-11-30 (Chaning): IL uses Granola Voice Typing for
+# dictation, so setup only points at it. Old receipts still uninstall it.
 function Ensure-EverydayApps {
-    Print-Step "Installing everyday apps (Claude, Slack, Zoom, Figma, Loom, Wispr Flow, Granola)..."
+    Print-Step "Installing everyday apps (Claude, Slack, Zoom, Figma, Loom, Granola)..."
     $apps = @(
         @{ Key = "claude";     Id = "Anthropic.Claude";        Name = "Claude" },
         @{ Key = "slack";      Id = "SlackTechnologies.Slack"; Name = "Slack" },
         @{ Key = "zoom";       Id = "Zoom.Zoom";               Name = "Zoom" },
         @{ Key = "figma";      Id = "Figma.Figma";             Name = "Figma" },
         @{ Key = "loom";       Id = "Loom.Loom";               Name = "Loom" },
-        @{ Key = "wispr-flow"; Id = "WisprFlow.WisprFlow";     Name = "Wispr Flow" },
         @{ Key = "granola";    Id = "Granola.Granola";         Name = "Granola" }
     )
     # IL_SETUP_APPS: "all" (default), "none", or keys like "slack,zoom" (same keys as the Mac casks).
     $chosen = if ($env:IL_SETUP_APPS) { $env:IL_SETUP_APPS } else { "all" }
     $chosenKeys = @($chosen -split "," | ForEach-Object { $_.Trim() })
+    Print-Info "For dictation, turn on Granola Voice Typing: in Granola, open Settings > Voice typing and turn it on. Then hold Left Ctrl + Windows key, speak, and let go."
     foreach ($app in $apps) {
         winget list --id $app.Id -e --accept-source-agreements 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) { Print-Success "$($app.Name) already installed"; continue }
